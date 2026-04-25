@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <title>Lipan · App Development Services</title>
+  <!-- Font Awesome 6 for modern icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
+  <!-- Google Fonts: Poppins + Inter with display swap for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-deep: #030712;
+      --surface-glass: rgba(15, 23, 42, 0.55);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --text-primary: #f0f4ff;
+      --text-secondary: #cbd5e1;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --gradient-1: linear-gradient(135deg, #7c3aed, #2563eb);
+      --gradient-2: linear-gradient(135deg, #10b981, #06b6d4);
+      --wave-gradient: linear-gradient(90deg, #7c3aed, #2563eb, #06b6d4, #a855f7);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Starry night sky canvas - optimized */
+    #starsCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 3;
+    }
+
+    section {
+      padding: 4.5rem 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin-bottom: 1.8rem;
+      background: linear-gradient(to right, #e2e8f0, #c4b5fd, #5eead4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+    }
+
+    /* Glassmorphism card */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-light);
+      border-radius: 1.8rem;
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.7);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.35s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(168, 85, 247, 0.3);
+      box-shadow: 0 30px 50px -15px rgba(123, 97, 255, 0.25);
+    }
+
+    /* Wave progress bar inside cards */
+    .wave-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 5px;
+      width: 0%;
+      background: var(--wave-gradient);
+      border-radius: 0 0 1.8rem 1.8rem;
+      transition: width 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 2;
+    }
+
+    .glass-card.touched .wave-bar,
+    .glass-card:hover .wave-bar {
+      width: 100%;
+    }
+
+    /* App name wave animation */
+    .app-name-container {
+      position: relative;
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      overflow: hidden;
+    }
+
+    .app-name-wave {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      height: 3px;
+      width: 0;
+      background: var(--wave-gradient);
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1), left 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 1;
+    }
+
+    .app-item.touched .app-name-wave,
+    .app-item:hover .app-name-wave {
+      width: calc(100% + 3rem);
+      left: calc(-1.5rem);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0.8rem 2rem;
+      font-weight: 600;
+      border-radius: 2.5rem;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--gradient-1);
+      border: none;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.5);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 16px 35px rgba(139, 92, 246, 0.75);
+      transform: translateY(-3px);
+    }
+
+    /* Floating action container - right side */
+    .floating-actions {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .float-btn {
+      border-radius: 3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.75rem 1.6rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      transition: 0.3s;
+      text-decoration: none;
+      color: white;
+      backdrop-filter: blur(10px);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .float-chat {
+      background: #25D366;
+      animation: gentlePulse 2.2s infinite;
+    }
+
+    .float-project {
+      background: var(--gradient-1);
+      animation: softGlow 2.4s infinite;
+    }
+
+    @keyframes gentlePulse {
+      0% { box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45); }
+      50% { box-shadow: 0 16px 38px rgba(37, 211, 102, 0.75); }
+      100% { box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45); }
+    }
+    @keyframes softGlow {
+      0% { box-shadow: 0 10px 25px rgba(124, 58, 237, 0.45); }
+      50% { box-shadow: 0 18px 42px rgba(139, 92, 246, 0.75); }
+      100% { box-shadow: 0 10px 25px rgba(124, 58, 237, 0.45); }
+    }
+
+    .typing-cursor {
+      border-right: 3px solid #c084fc;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 50% { border-color: transparent; } }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.6s cubic-bezier(0.15, 0.85, 0.3, 1), transform 0.6s cubic-bezier(0.15, 0.85, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .services-grid, .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.6rem;
+      margin-top: 1.8rem;
+    }
+
+    .tag {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.3rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #d1d5db;
+    }
+
+    .app-item {
+      border-radius: 1.6rem;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      background: #0f1322;
+      position: relative;
+    }
+    .app-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      border-radius: 1.6rem;
+    }
+    .app-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .app-label {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.1);
+      z-index: 2;
+    }
+
+    form input, form textarea {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 1rem;
+      color: white;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 640px) {
+      section {
+        padding: 3.5rem 0;
+      }
+      .floating-actions {
+        bottom: 16px;
+        right: 16px;
+        gap: 8px;
+      }
+      .float-btn {
+        padding: 0.65rem 1.2rem;
+        font-size: 0.8rem;
+        gap: 5px;
+      }
+      .glass-card {
+        border-radius: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starsCanvas" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section style="min-height: 85vh; display: flex; flex-direction: column; justify-content: center;">
+      <div class="reveal">
+        <h1 style="font-size: clamp(2.8rem, 7vw, 4.5rem); font-weight: 800; line-height: 1.1; background: linear-gradient(to right, #ffffff, #d8b4fe, #67e8f9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Hi, I'm Lipan</h1>
+        <div style="font-size: clamp(1.3rem, 3.5vw, 2rem); font-weight: 600; margin: 0.8rem 0 1.2rem; color: #6ee7b7; min-height: 3rem;">
+          <span id="typing-text" class="typing-cursor"></span>
+        </div>
+        <p style="max-width: 550px; color: #cbd5e1; font-size: 1.1rem; margin-bottom: 2rem;">
+          I build high-performance mobile apps that grow users and generate revenue.
+        </p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <a href="#contact" class="btn btn-primary">✨ Start Your Project</a>
+          <div style="display: flex; gap: 1.2rem; font-size: 1.4rem; color: #b9c2d0;">
+            <a href="#" aria-label="GitHub" style="color: inherit;"><i class="fab fa-github"></i></a>
+            <a href="#" aria-label="LinkedIn" style="color: inherit;"><i class="fab fa-linkedin"></i></a>
+            <a href="#" aria-label="Instagram" style="color: inherit;"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="reveal">
+        <h2 class="section-title">About</h2>
+        <div class="glass-card" style="padding: 2rem; max-width: 800px;">
+          <div class="wave-bar"></div>
+          <p style="font-size: 1.1rem; font-weight: 500; color: #f1f5f9;">Professional app developer building hybrid Flutter apps.</p>
+          <p style="color: #b9c2d0; margin: 0.8rem 0;">Apps run smoothly on <strong style="color: #6ee7b7;">Android, iOS, and Web</strong> — all from one codebase.</p>
+          <p style="color: #9ca3af;">My focus is performance optimization and monetization that drives real revenue.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="reveal">
+        <h2 class="section-title">Services</h2>
+        <div class="services-grid">
+          <div class="glass-card" style="padding: 1.8rem; border-top: 3px solid #7c3aed;">
+            <div class="wave-bar"></div>
+            <h3 style="color: #c4b5fd;">📱 App Development</h3>
+            <p style="color: #d1d5db; margin-top: 0.6rem;">Full-cycle Flutter apps with native performance and polished UI/UX.</p>
+          </div>
+          <div class="glass-card" style="padding: 1.8rem; border-top: 3px solid #2563eb;">
+            <div class="wave-bar"></div>
+            <h3 style="color: #93c5fd;">💰 Ad Monetization</h3>
+            <p style="color: #d1d5db; margin-top: 0.6rem;"><strong>AdMob, Meta Audience Network, AppLovin, Unity Ads</strong> & mediation.</p>
+          </div>
+          <div class="glass-card" style="padding: 1.8rem; border-top: 3px solid #10b981;">
+            <div class="wave-bar"></div>
+            <h3 style="color: #6ee7b7;">⚙️ Custom Solutions</h3>
+            <p style="color: #d1d5db; margin-top: 0.6rem;">Firebase, APIs, and backend tailored to your business needs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech">
+      <div class="reveal">
+        <h2 class="section-title">Tech Stack</h2>
+        <div class="glass-card" style="padding: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem;">
+          <div class="wave-bar"></div>
+          <span class="tag">Flutter</span><span class="tag">Java</span><span class="tag">Kotlin</span>
+          <span class="tag">JavaScript</span><span class="tag">Python</span><span class="tag">Firebase</span>
+          <span class="tag">APIs</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="reveal">
+        <h2 class="section-title">Recent Work</h2>
+        <div class="apps-grid">
+          <div class="app-item glass-card">
+            <img src="https://placehold.co/400x400/1e1f2b/8b5cf6?text=App+1" alt="Finance App" loading="lazy">
+            <div class="app-label">
+              Finance Pro
+              <div class="app-name-wave"></div>
+            </div>
+          </div>
+          <div class="app-item glass-card">
+            <img src="https://placehold.co/400x400/1e1f2b/3b82f6?text=App+2" alt="Health App" loading="lazy">
+            <div class="app-label">
+              HealthTrack
+              <div class="app-name-wave"></div>
+            </div>
+          </div>
+          <div class="app-item glass-card">
+            <img src="https://placehold.co/400x400/1e1f2b/10b981?text=App+3" alt="Social App" loading="lazy">
+            <div class="app-label">
+              SocialHub
+              <div class="app-name-wave"></div>
+            </div>
+          </div>
+          <div class="app-item glass-card">
+            <img src="https://placehold.co/400x400/1e1f2b/ec4899?text=App+4" alt="E-commerce App" loading="lazy">
+            <div class="app-label">
+              ShopSmart
+              <div class="app-name-wave"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="reveal">
+        <h2 class="section-title">Why Choose Me</h2>
+        <div class="glass-card" style="padding: 2rem; display: grid; gap: 1rem;">
+          <div class="wave-bar"></div>
+          <p>⚡ Performance-focused apps</p>
+          <p>📈 Monetization expertise</p>
+          <p>🧼 Clean scalable code</p>
+          <p>📞 Reliable communication</p>
+          <p>💼 Business-focused solutions</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="reveal">
+        <h2 class="section-title">Start Your Project</h2>
+        <div class="glass-card" style="padding: 2.2rem; max-width: 650px; margin: 0 auto;">
+          <div class="wave-bar"></div>
+          <p style="color: #cbd5e1; margin-bottom: 1.6rem;">Have an idea or project? Let's build the right solution.</p>
+          <form id="contactForm">
+            <input type="text" placeholder="Your Name" required>
+            <input type="email" placeholder="Email Address" required>
+            <textarea rows="3" placeholder="Tell me about your project..."></textarea>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.3rem;">Send Message</button>
+          </form>
+          <p style="margin-top: 1.2rem; color: #94a3b8; text-align: center; font-size: 0.95rem;">
+            <i class="far fa-envelope"></i> lipanservicea@gmail.com
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="floating-actions">
+    <a href="https://wa.me/9337089196" target="_blank" class="float-btn float-chat" aria-label="Chat on WhatsApp">
+      <i class="fab fa-whatsapp"></i> Chat
+    </a>
+    <a href="#contact" class="float-btn float-project">
+      <i class="fas fa-rocket"></i> Start Project
+    </a>
+  </div>
+
+  <script>
+    (function() {
+      // Typing animation - optimized
+      const span = document.getElementById('typing-text');
+      const roles = ["Flutter Developer", "App Monetization Expert", "Ad Mediation Specialist"];
+      let roleIdx = 0, charIdx = 0, deleting = false, txt = '';
+      function type() {
+        if (!span) return;
+        const full = roles[roleIdx];
+        if (deleting) { txt = full.substring(0, charIdx-1); charIdx--; }
+        else { txt = full.substring(0, charIdx+1); charIdx++; }
+        span.textContent = txt;
+        let speed = deleting ? 30 : 80;
+        if (!deleting && charIdx === full.length) { speed = 1500; deleting = true; }
+        else if (deleting && charIdx === 0) { deleting = false; roleIdx = (roleIdx+1)%roles.length; speed = 300; }
+        setTimeout(type, speed);
+      }
+      if(span) setTimeout(type, 300);
+
+      // Scroll reveal with throttling
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.12, rootMargin: "0px 0px -20px 0px" });
+      reveals.forEach(el => observer.observe(el));
+
+      // Contact form -> mailto
+      const form = document.getElementById('contactForm');
+      if(form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const name = form.querySelector('input[type="text"]').value.trim();
+          const email = form.querySelector('input[type="email"]').value.trim();
+          const msg = form.querySelector('textarea').value.trim();
+          const subject = `Project inquiry from ${name}`;
+          const body = `Name: ${name}%0D%0AEmail: ${email}%0D%0AMessage: ${msg}`;
+          window.location.href = `mailto:lipanservicea@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+        });
+      }
+
+      // Wave bar activation on touch/hover for glass cards
+      const cards = document.querySelectorAll('.glass-card');
+      cards.forEach(card => {
+        card.addEventListener('touchstart', function() {
+          this.classList.add('touched');
+        }, {passive: true});
+        card.addEventListener('touchend', function() {
+          setTimeout(() => this.classList.remove('touched'), 800);
+        });
+      });
+
+      // App item touch for wave animation
+      const appItems = document.querySelectorAll('.app-item');
+      appItems.forEach(item => {
+        item.addEventListener('touchstart', function() {
+          this.classList.add('touched');
+        }, {passive: true});
+        item.addEventListener('touchend', function() {
+          setTimeout(() => this.classList.remove('touched'), 800);
+        });
+      });
+
+      // Optimized starry night sky
+      const canvas = document.getElementById('starsCanvas');
+      if(canvas) {
+        const ctx = canvas.getContext('2d');
+        let w, h, stars = [];
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        
+        class Star {
+          constructor() {
+            this.reset(true);
+          }
+          reset(randomY = false) {
+            this.x = Math.random() * w;
+            this.y = randomY ? Math.random() * h : -5;
+            this.size = Math.random() * 1.8 + 0.3;
+            this.speedY = Math.random() * 0.35 + 0.1;
+            this.opacity = Math.random() * 0.65 + 0.3;
+            this.twinkle = Math.random() * 0.025 + 0.004;
+          }
+          update() {
+            this.y += this.speedY;
+            this.opacity += this.twinkle;
+            if (this.opacity > 0.85 || this.opacity < 0.2) this.twinkle *= -1;
+            if (this.y > h + 5) {
+              this.y = -5;
+              this.x = Math.random() * w;
+            }
+          }
+          draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.fill();
+          }
+        }
+
+        for (let i = 0; i < 100; i++) stars.push(new Star());
+
+        function animate() {
+          ctx.clearRect(0, 0, w, h);
+          stars.forEach(s => { s.update(); s.draw(); });
+          requestAnimationFrame(animate);
+        }
+        animate();
+      }
+    })();
+  </script>
+</body>
+</html>
